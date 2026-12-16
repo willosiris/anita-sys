@@ -41,41 +41,40 @@
   <!-- =========================================================================
        PANTALLA DE LOGIN ESTILO JUANCHOS (TARJETAS DE USUARIO + PIN PAD EN PANTALLA)
        ========================================================================= -->
-  <div id="login-screen" class="fixed inset-0 sidebar-navy z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto no-print">
-    <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden shadow-2xl border border-slate-700/60 my-auto view-enter">
+  <div id="login-screen" class="fixed inset-0 sidebar-navy z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto no-print">
+    <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden shadow-2xl border border-slate-700/30 my-auto view-enter">
       <!-- Panel Izquierdo de Marca y Reloj -->
-      <div class="md:col-span-5 sidebar-navy p-6 sm:p-8 flex flex-col justify-between text-white border-b md:border-b-0 md:border-r border-slate-800/80">
+      <div class="login-brand-panel md:col-span-5 sidebar-navy p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r sidebar-divider">
         <div class="flex items-center justify-between gap-2">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>En línea</span>
+            <span>Conectado</span>
           </span>
-          <button type="button" onclick="toggleTheme()" class="ios-theme-switch" title="Cambiar entre Modo Día y Modo Noche">
+          <button type="button" onclick="toggleTheme()" class="ios-theme-switch compact" title="Cambiar tema" aria-label="Cambiar tema">
             <span class="ios-switch-track">
               <i data-lucide="sun" class="sun-ico"></i>
               <i data-lucide="moon" class="moon-ico"></i>
               <span class="ios-switch-thumb"></span>
             </span>
-            <span class="theme-mode-label">Día</span>
           </button>
         </div>
 
         <div class="my-6 sm:my-10 flex flex-col items-center text-center">
-          <div id="login-brand-logo-wrap" class="w-24 h-24 rounded-2xl bg-white/95 p-2.5 shadow-lg flex items-center justify-center mb-4 overflow-hidden"></div>
-          <div id="login-brand-name" class="font-display text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white">
+          <div id="login-brand-logo-wrap" class="brand-logo-frame w-24 h-24 rounded-2xl p-2.5 shadow-lg flex items-center justify-center mb-4 overflow-hidden"></div>
+          <div id="login-brand-name" class="font-display text-2xl sm:text-3xl font-bold tracking-[0.14em]">
             ANAROSA
           </div>
-          <div id="login-brand-sub" class="text-[11px] tracking-[0.2em] text-amber-400 font-semibold mt-1 uppercase">
+          <div id="login-brand-sub" class="text-[11px] tracking-[0.2em] font-semibold mt-1 uppercase">
             REPUESTOS Y ACCESORIOS
           </div>
         </div>
 
-        <div class="pt-4 border-t border-slate-800/90 flex items-end justify-between text-xs text-slate-400">
+        <div class="pt-4 border-t sidebar-divider flex items-end justify-between text-xs sidebar-muted-txt">
           <div>
-            <div id="login-live-clock" class="font-display text-2xl font-bold text-white tabular">00:00</div>
-            <div id="login-live-date" class="text-[11px] text-slate-400 capitalize">-</div>
+            <div id="login-live-clock" class="font-display text-2xl font-bold sidebar-strong-txt tabular">00:00</div>
+            <div id="login-live-date" class="text-[11px] sidebar-muted-txt capitalize">-</div>
           </div>
-          <span class="text-[10px] font-mono text-slate-500">POS</span>
+          <span class="text-[10px] font-mono sidebar-muted-txt">POS</span>
         </div>
       </div>
 
@@ -202,7 +201,7 @@
 
       <div id="lock-auto-logout-wrap" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
         <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-        <span>Cierre de sesión en: <strong id="lock-auto-logout-timer" class="font-mono tabular">03:00</strong></span>
+        <span>Cierre de sesión en: <strong id="lock-auto-logout-timer" class="font-mono tabular">05:00</strong></span>
       </div>
 
       <div id="unlock-error-msg" class="hidden mt-3 p-2 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">
@@ -241,25 +240,25 @@
   <!-- =========================================================================
        CABECERA SUPERIOR MÓVIL
        ========================================================================= -->
-  <div class="md:hidden flex items-center justify-between sidebar-navy text-white px-4 py-2.5 border-b border-slate-800 sticky top-0 z-30 no-print" style="padding-top: calc(0.6rem + env(safe-area-inset-top, 0px));">
-    <button type="button" onclick="switchTab('inicio')" class="flex items-center gap-2.5 text-left">
-      <div id="mobile-brand-logo-wrap" class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center text-[#0c1424] font-bold overflow-hidden">
+  <div class="md:hidden flex items-center justify-between sidebar-navy mobile-topbar px-3.5 py-2.5 sticky top-0 z-30 no-print" style="padding-top: calc(0.6rem + env(safe-area-inset-top, 0px));">
+    <button type="button" onclick="switchTab('inicio')" class="flex items-center gap-2.5 text-left min-w-0">
+      <div id="mobile-brand-logo-wrap" class="brand-logo-frame w-8 h-8 rounded-lg p-1 flex items-center justify-center font-bold overflow-hidden flex-shrink-0">
         A
       </div>
-      <div>
-        <span id="mobile-brand-name" class="font-display font-bold tracking-wider text-sm block leading-none">ANAROSA</span>
-        <span id="mobile-brand-sub" class="text-[9px] text-amber-400 tracking-wider block mt-0.5">REPUESTOS Y ACCESORIOS</span>
+      <div class="min-w-0">
+        <span id="mobile-brand-name" class="font-display font-bold tracking-wider text-sm block leading-none truncate">ANAROSA</span>
+        <span id="mobile-brand-sub" class="text-[9px] tracking-wider block mt-0.5 truncate">REPUESTOS Y ACCESORIOS</span>
       </div>
     </button>
-    <div class="flex items-center gap-1.5">
-      <button type="button" onclick="toggleTheme()" class="ios-theme-switch compact" aria-label="Cambiar modo día o noche">
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <button type="button" onclick="toggleTheme()" class="ios-theme-switch compact" aria-label="Cambiar tema">
         <span class="ios-switch-track">
           <i data-lucide="sun" class="sun-ico"></i>
           <i data-lucide="moon" class="moon-ico"></i>
           <span class="ios-switch-thumb"></span>
         </span>
       </button>
-      <button type="button" onclick="toggleMobileSidebar()" class="p-2 rounded-xl bg-slate-800/90 text-slate-200 hover:text-white" aria-label="Abrir menú completo">
+      <button type="button" onclick="toggleMobileSidebar()" class="mobile-topbar-menu-btn p-2 rounded-xl" aria-label="Abrir menú completo">
         <i data-lucide="menu" class="w-5 h-5"></i>
       </button>
     </div>
@@ -275,20 +274,20 @@
     <div class="flex-shrink-0">
       <div class="flex items-center justify-between md:hidden mb-2.5 px-1">
         <span class="text-[10px] font-bold tracking-[0.18em] text-amber-400 uppercase">Menú de Navegación</span>
-        <button type="button" onclick="closeMobileSidebar()" class="p-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:text-white border border-slate-700" aria-label="Cerrar menú lateral">
+        <button type="button" onclick="closeMobileSidebar()" class="mobile-topbar-menu-btn p-1.5 rounded-xl" aria-label="Cerrar menú lateral">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Tarjeta de Identidad Comercial -->
-      <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl p-3.5 mb-3 flex flex-col items-center justify-center text-center shadow-md border border-white/10">
-        <div id="sidebar-brand-logo-wrap" class="w-14 h-14 mb-1.5 flex items-center justify-center overflow-hidden rounded-xl">
+      <div class="sidebar-brand-card rounded-2xl p-3.5 mb-3 flex flex-col items-center justify-center text-center">
+        <div id="sidebar-brand-logo-wrap" class="brand-logo-frame w-14 h-14 mb-2 p-1.5 flex items-center justify-center overflow-hidden rounded-xl shadow-xs">
           <!-- Inyectado por JS -->
         </div>
-        <div id="sidebar-brand-name" class="text-[#0c1424] font-display text-base font-bold tracking-[0.12em] leading-tight">
+        <div id="sidebar-brand-name" class="font-display text-base font-bold tracking-[0.12em] leading-tight">
           ANAROSA
         </div>
-        <div id="sidebar-brand-sub" class="text-slate-600 font-sans text-[9px] tracking-[0.16em] font-semibold mt-0.5 uppercase line-clamp-2">
+        <div id="sidebar-brand-sub" class="font-sans text-[9px] tracking-[0.16em] font-semibold mt-0.5 uppercase line-clamp-2">
           REPUESTOS Y ACCESORIOS
         </div>
       </div>
@@ -296,17 +295,17 @@
 
     <!-- Lista de Navegación con Scroll Interno Independiente -->
     <nav id="sidebar-nav-scroll" class="sidebar-nav-scroll space-y-1 text-xs" aria-label="Navegación principal">
-      <button onclick="switchTab('inicio')" id="nav-inicio" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+      <button onclick="switchTab('inicio')" id="nav-inicio" class="sidebar-nav-btn">
         <i data-lucide="layout-grid" class="w-4 h-4 flex-shrink-0"></i>
         <span>Inicio</span>
       </button>
 
-      <button onclick="switchTab('buscar')" id="nav-buscar" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+      <button onclick="switchTab('buscar')" id="nav-buscar" class="sidebar-nav-btn">
         <i data-lucide="search" class="w-4 h-4 flex-shrink-0"></i>
         <span class="flex-1">Buscar (Stock y Catálogo)</span>
       </button>
 
-      <button onclick="switchTab('registrar-venta')" id="nav-registrar-venta" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+      <button onclick="switchTab('registrar-venta')" id="nav-registrar-venta" class="sidebar-nav-btn">
         <i data-lucide="shopping-cart" class="w-4 h-4 flex-shrink-0"></i>
         <div class="flex-1 flex items-center justify-between">
           <span>Registrar Venta</span>
@@ -314,7 +313,7 @@
         </div>
       </button>
 
-      <button onclick="switchTab('historial-ventas')" id="nav-historial-ventas" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+      <button onclick="switchTab('historial-ventas')" id="nav-historial-ventas" class="sidebar-nav-btn">
         <i data-lucide="file-spreadsheet" class="w-4 h-4 flex-shrink-0"></i>
         <div class="flex-1 flex items-center justify-between">
           <span>Historial de Ventas</span>
@@ -322,12 +321,12 @@
         </div>
       </button>
 
-      <button onclick="switchTab('almacen')" id="nav-almacen" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+      <button onclick="switchTab('almacen')" id="nav-almacen" class="sidebar-nav-btn">
         <i data-lucide="package" class="w-4 h-4 flex-shrink-0"></i>
         <span>Compras y Almacén</span>
       </button>
 
-      <button onclick="switchTab('clientes')" id="nav-clientes" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+      <button onclick="switchTab('clientes')" id="nav-clientes" class="sidebar-nav-btn">
         <i data-lucide="users" class="w-4 h-4 flex-shrink-0"></i>
         <div class="flex-1 flex items-center justify-between">
           <span>Clientes</span>
@@ -336,8 +335,8 @@
       </button>
 
       <!-- NUEVO APARTADO PERSONAL PRIVADO POR USUARIO -->
-      <div class="pt-2 mt-2 border-t border-slate-800/80">
-        <button onclick="switchTab('billetera')" id="nav-billetera" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+      <div class="pt-2 mt-2 border-t sidebar-divider">
+        <button onclick="switchTab('billetera')" id="nav-billetera" class="sidebar-nav-btn">
           <i data-lucide="wallet" class="w-4 h-4 flex-shrink-0 text-amber-400"></i>
           <div class="flex-1 flex items-center justify-between gap-1">
             <span>Mi Billetera Diaria</span>
@@ -347,8 +346,8 @@
       </div>
 
       <!-- SECCIÓN EXCLUSIVA DE ADMINISTRACIÓN -->
-      <div id="sidebar-admin-group" class="pt-2 mt-2 border-t border-slate-800/80 space-y-1">
-        <button onclick="switchTab('categorias-gastos')" id="nav-categorias-gastos" class="w-full hidden items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+      <div id="sidebar-admin-group" class="pt-2 mt-2 border-t sidebar-divider space-y-1">
+        <button onclick="switchTab('categorias-gastos')" id="nav-categorias-gastos" class="sidebar-nav-btn hidden">
           <i data-lucide="tags" class="w-4 h-4 flex-shrink-0 text-sky-400"></i>
           <div class="flex-1 flex items-center justify-between">
             <span>Categorías Billetera</span>
@@ -356,7 +355,7 @@
           </div>
         </button>
 
-        <button onclick="switchTab('administracion')" id="nav-administracion" class="w-full hidden items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+        <button onclick="switchTab('administracion')" id="nav-administracion" class="sidebar-nav-btn hidden">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 flex-shrink-0 text-emerald-400"></i>
           <div class="flex-1 flex items-center justify-between">
             <span>Administración</span>
@@ -364,7 +363,7 @@
           </div>
         </button>
 
-        <button onclick="switchTab('supabase')" id="nav-supabase" class="w-full hidden items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left">
+        <button onclick="switchTab('supabase')" id="nav-supabase" class="sidebar-nav-btn hidden">
           <i data-lucide="database" class="w-4 h-4 flex-shrink-0"></i>
           <div class="flex-1 flex items-center justify-between">
             <span>Supabase SQL</span>
@@ -375,18 +374,18 @@
     </nav>
 
     <!-- Pie Fijo del Sidebar -->
-    <div class="flex-shrink-0 mt-3 pt-2.5 border-t border-slate-800/80 text-xs text-slate-400 space-y-1.5 px-1">
+    <div class="flex-shrink-0 mt-3 pt-2.5 border-t sidebar-divider text-xs sidebar-muted-txt space-y-1.5 px-1">
       <div class="flex items-center justify-between">
         <span>Items en Almacén:</span>
-        <span id="sidebar-total-items" class="text-white font-semibold tabular">0</span>
+        <span id="sidebar-total-items" class="sidebar-strong-txt font-semibold tabular">0</span>
       </div>
       <div class="flex items-center justify-between">
         <span>Unidades Totales:</span>
         <span id="sidebar-total-units" class="text-emerald-400 font-semibold tabular">0 und.</span>
       </div>
-      <button onclick="syncFromSupabase(true)" class="w-full mt-1.5 py-2 px-2.5 rounded-xl border border-slate-700 hover:border-amber-500 text-slate-200 hover:text-white text-[11px] flex items-center justify-center gap-1.5 transition">
+      <button onclick="syncFromSupabase(true)" class="sidebar-sync-btn w-full mt-1.5 py-2 px-2.5 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition font-semibold">
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-        <span>Sincronizar Nube</span>
+        <span>Sincronizar</span>
       </button>
     </div>
   </aside>
@@ -396,77 +395,67 @@
        ========================================================================= -->
   <div id="right-workspace" class="flex-1 flex flex-col min-w-0">
     <!-- BARRA SUPERIOR DESKTOP/TABLET -->
-    <header class="min-h-12 py-1.5 bg-white border-b border-gray-200 px-3 md:px-6 flex items-center justify-between gap-2 text-xs text-gray-600 flex-shrink-0 z-20 no-print">
+    <header class="app-topbar min-h-12 py-1.5 bg-white border-b border-gray-200 px-3 md:px-5 flex items-center justify-between gap-2 text-xs text-gray-600 flex-shrink-0 z-20 no-print">
       <div class="flex items-center gap-1.5 min-w-0">
-        <!-- Botón para Ocultar / Mostrar la Barra Lateral Izquierda en PC -->
+        <!-- Botón solo icono para Ocultar / Mostrar la Barra Lateral Izquierda en PC -->
         <button
           type="button"
           id="btn-desktop-sidebar-toggle"
           onclick="toggleDesktopSidebar()"
-          class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-semibold text-gray-700 border border-gray-200 rounded-xl px-2.5 py-1.5 bg-white hover:bg-gray-50 transition flex-shrink-0"
-          title="Ocultar o mostrar la barra de opciones izquierda"
+          class="hidden md:inline-flex items-center justify-center text-gray-700 border border-gray-200 rounded-xl p-2 bg-white hover:bg-gray-50 transition flex-shrink-0"
+          title="Ocultar menú"
+          aria-label="Ocultar o mostrar menú"
         >
           <i id="desktop-sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4 text-amber-600"></i>
-          <span id="desktop-sidebar-toggle-label" class="hidden xl:inline">Ocultar Menú</span>
         </button>
 
         <!-- Identidad Sincronizada en la Barra Superior -->
-        <button type="button" onclick="switchTab('inicio')" class="hidden sm:inline-flex items-center gap-2 pr-2 border-r border-gray-200 text-left flex-shrink-0">
-          <span id="header-brand-logo-wrap" class="w-7 h-7 rounded-lg bg-white border border-gray-200 p-0.5 flex items-center justify-center overflow-hidden flex-shrink-0"></span>
+        <button type="button" onclick="switchTab('inicio')" class="topbar-brand-btn hidden sm:inline-flex items-center gap-2 pr-2 border-r border-gray-200 text-left flex-shrink-0 min-w-0">
+          <span id="header-brand-logo-wrap" class="brand-logo-frame w-7 h-7 rounded-lg p-0.5 flex items-center justify-center overflow-hidden flex-shrink-0"></span>
           <span id="header-brand-name" class="font-display font-bold text-xs tracking-wider truncate max-w-[140px]">ANAROSA</span>
         </button>
 
-        <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold truncate max-w-[140px] sm:max-w-none">
+        <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold whitespace-nowrap flex-shrink-0">
           <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
-          <span id="sync-status-text" class="truncate">Supabase Conectado</span>
+          <span id="sync-status-text">Conectado</span>
         </span>
-        <button onclick="syncFromSupabase(true)" class="inline-flex items-center gap-1 text-[11px] text-gray-700 border border-gray-200 rounded-full px-2 py-1 bg-white hover:bg-gray-50 transition flex-shrink-0" title="Recargar datos desde Supabase">
+        <button onclick="syncFromSupabase(true)" class="btn-resp-pill inline-flex items-center gap-1.5 text-[11px] text-gray-700 border border-gray-200 rounded-full px-2.5 py-1.5 bg-white hover:bg-gray-50 transition flex-shrink-0" title="Sincronizar con la nube" aria-label="Sincronizar">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span class="hidden lg:inline">Sincronizar</span>
+          <span class="btn-resp-label">Sincronizar</span>
         </button>
-        <button onclick="togglePrivacyBlur()" id="btn-privacy-toggle" class="inline-flex items-center gap-1 text-[11px] text-gray-700 border border-gray-200 rounded-full px-2 py-1 bg-white hover:bg-gray-50 transition flex-shrink-0" title="Modo Privacidad: Ocultar o mostrar montos sensibles">
+        <button onclick="togglePrivacyBlur()" id="btn-privacy-toggle" class="btn-resp-pill inline-flex items-center gap-1.5 text-[11px] text-gray-700 border border-gray-200 rounded-full px-2.5 py-1.5 bg-white hover:bg-gray-50 transition flex-shrink-0" title="Ocultar o mostrar montos sensibles" aria-label="Saldos visibles">
           <i id="privacy-toggle-icon" data-lucide="eye" class="w-3.5 h-3.5"></i>
-          <span id="privacy-toggle-label" class="hidden xl:inline">Saldos visibles</span>
-        </button>
-        <button onclick="toggleFontStyle()" class="hidden xl:inline-flex items-center gap-1 text-[11px] text-gray-600 border border-gray-200 rounded-full px-2.5 py-1 bg-white hover:bg-gray-50">
-          <i data-lucide="type" class="w-3.5 h-3.5"></i>
-          <span id="font-toggle-label">Fuente: Moderna</span>
+          <span id="privacy-toggle-label" class="btn-resp-label">Saldos visibles</span>
         </button>
       </div>
 
-      <!-- Controles de Tema, Inactividad y Usuario Activo -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-        <button type="button" onclick="toggleTheme()" class="hidden md:inline-flex ios-theme-switch" title="Alternar Modo Día / Modo Noche">
+      <!-- Controles de Tema y Usuario Activo -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <button type="button" onclick="toggleTheme()" class="hidden md:inline-flex ios-theme-switch compact" title="Cambiar tema" aria-label="Cambiar tema">
           <span class="ios-switch-track">
             <i data-lucide="sun" class="sun-ico"></i>
             <i data-lucide="moon" class="moon-ico"></i>
             <span class="ios-switch-thumb"></span>
           </span>
-          <span class="theme-mode-label">Día</span>
         </button>
 
         <div id="readonly-mode-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold">
           <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-          <span>SOLO VISTA</span>
-        </div>
-
-        <div id="inactivity-countdown-wrap" class="hidden lg:flex items-center gap-1.5 text-[11px] text-gray-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-lg" title="Tiempo restante para bloqueo automático por inactividad">
-          <i data-lucide="timer" class="w-3.5 h-3.5 text-gray-400"></i>
-          <span>Auto-bloqueo: <strong id="inactivity-countdown-display" class="font-mono text-gray-800 tabular">15:00</strong></span>
+          <span class="btn-resp-label">SOLO VISTA</span>
         </div>
 
         <div class="flex items-center gap-1 sm:gap-2 pl-1.5 sm:pl-2 border-l border-gray-200">
-          <button type="button" onclick="openSelfAvatarPicker()" class="flex items-center gap-1.5 sm:gap-2 rounded-full pr-1 sm:pr-2.5 py-0.5 hover:bg-gray-100 transition text-left" title="Clic para cambiar mi icono de usuario">
+          <button type="button" onclick="openSelfAvatarPicker()" class="flex items-center gap-1.5 sm:gap-2 rounded-full pr-1 sm:pr-2 py-0.5 hover:bg-gray-100 transition text-left" title="Clic para cambiar mi icono de usuario">
             <span id="header-user-avatar" class="user-avatar">A</span>
-            <span class="hidden sm:block leading-tight">
+            <span id="topbar-user-text" class="hidden sm:block leading-tight">
               <strong id="header-user-badge" class="block text-xs font-bold text-gray-900">ANAROSA</strong>
               <small id="header-role-badge" class="block text-[10px] text-gray-500">Operador</small>
             </span>
           </button>
-          <button onclick="triggerInactivityLock()" title="Bloquear pantalla ahora" class="text-gray-500 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100 transition">
+          <button onclick="triggerInactivityLock()" title="Bloquear pantalla ahora" aria-label="Bloquear pantalla" class="text-gray-500 hover:text-gray-900 p-2 rounded-lg hover:bg-gray-100 transition">
             <i data-lucide="lock" class="w-4 h-4"></i>
           </button>
-          <button onclick="logoutToLoginScreen()" title="Cerrar sesión / Cambiar de usuario" class="text-red-600 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition">
+          <button onclick="logoutToLoginScreen()" title="Cerrar sesión / Cambiar de usuario" aria-label="Cerrar sesión" class="text-red-600 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 transition">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
@@ -480,16 +469,16 @@
            VISTA 1: INICIO (DASHBOARD COMERCIAL)
            ===================================================================== -->
       <section id="view-inicio" class="view-enter space-y-5">
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div data-reveal class="view-header-bar flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Panel de Control General</h1>
             <p class="text-xs text-gray-500 mt-0.5">Resumen de facturación, cuentas por cobrar, valorización de almacén y margen comercial.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <button onclick="changeDashboardMonth(-1)" class="w-9 h-9 rounded-full border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-700">
+            <button onclick="changeDashboardMonth(-1)" class="w-9 h-9 rounded-full border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-700" title="Mes anterior" aria-label="Mes anterior">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
-            <select id="dashboard-period-select" onchange="onDashboardPeriodChange(this.value)" class="input-clean text-xs py-2 px-3 min-w-[175px] text-center font-semibold">
+            <select id="dashboard-period-select" onchange="onDashboardPeriodChange(this.value)" class="input-clean text-xs py-2 px-3 min-w-[165px] text-center font-semibold">
               <option value="ALL">TODO EL HISTORIAL (2026)</option>
               <option value="2026-08">AGOSTO 2026</option>
               <option value="2026-09">SEPTIEMBRE 2026</option>
@@ -497,12 +486,12 @@
               <option value="2026-11">NOVIEMBRE 2026</option>
               <option value="2026-12">DICIEMBRE 2026</option>
             </select>
-            <button onclick="changeDashboardMonth(1)" class="w-9 h-9 rounded-full border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-700">
+            <button onclick="changeDashboardMonth(1)" class="w-9 h-9 rounded-full border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-700" title="Mes siguiente" aria-label="Mes siguiente">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
-            <button onclick="exportAllToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 shadow-sm">
+            <button onclick="exportAllToCSV()" class="btn-resp-pill inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 shadow-sm" title="Exportar CSV" aria-label="Exportar CSV">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Exportar CSV</span>
+              <span class="btn-resp-label">Exportar CSV</span>
             </button>
           </div>
         </div>
@@ -596,14 +585,14 @@
            VISTA 2: BUSCAR (CONSULTA DE STOCK Y CATÁLOGO)
            ===================================================================== -->
       <section id="view-buscar" class="hidden space-y-5">
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <div data-reveal class="view-header-bar flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Catálogo y Consulta de Stock</h1>
             <p class="text-xs text-gray-500 mt-0.5">Búsqueda instantánea sin retrasos por descripción, código, compatibilidad y nivel de existencias.</p>
           </div>
-          <button onclick="switchTab('registrar-venta')" class="inline-flex items-center gap-2 btn-accent text-xs px-4 py-2.5 rounded-full shadow-sm self-start sm:self-auto">
+          <button onclick="switchTab('registrar-venta')" class="btn-resp-pill inline-flex items-center gap-2 btn-accent text-xs px-4 py-2.5 rounded-full shadow-sm flex-shrink-0" title="Ir a Registrar Venta" aria-label="Ir a Registrar Venta">
             <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
-            <span>Ir a Registrar Venta</span>
+            <span class="btn-resp-label">Ir a Registrar Venta</span>
           </button>
         </div>
 
@@ -647,19 +636,19 @@
            VISTA 3: REGISTRAR VENTA (PUNTO DE VENTA MULTIPRODUCTO)
            ===================================================================== -->
       <section id="view-registrar-venta" class="hidden space-y-5">
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+        <div data-reveal class="view-header-bar flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Punto de Venta de Repuestos</h1>
             <p class="text-xs text-gray-500 mt-0.5">Selecciona repuestos del almacén, asigna cliente frecuente u "OTROS" y procesa pago o crédito.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="clearPosForm(false)" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs text-gray-700 font-semibold flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <button onclick="clearPosForm(false)" class="btn-resp-pill px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs text-gray-700 font-semibold flex items-center gap-1.5" title="Limpiar Todo" aria-label="Limpiar Todo">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              <span>Limpiar Todo</span>
+              <span class="btn-resp-label">Limpiar Todo</span>
             </button>
-            <button onclick="switchTab('historial-ventas')" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs text-gray-800 font-semibold flex items-center gap-1.5">
+            <button onclick="switchTab('historial-ventas')" class="btn-resp-pill px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs text-gray-800 font-semibold flex items-center gap-1.5" title="Ver Historial" aria-label="Ver Historial">
               <i data-lucide="history" class="w-3.5 h-3.5"></i>
-              <span>Ver Historial</span>
+              <span class="btn-resp-label">Ver Historial</span>
             </button>
           </div>
         </div>
@@ -807,7 +796,7 @@
            VISTA 4: HISTORIAL DE VENTAS E IMPRESIÓN DE COMPROBANTES / REPORTES
            ===================================================================== -->
       <section id="view-historial-ventas" class="hidden space-y-5">
-        <div data-reveal class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div data-reveal class="view-header-bar flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Historial de Ventas y Comprobantes</h1>
             <p class="text-xs text-gray-500 mt-0.5">Control de cobros pendientes, reimpresión en ticketera térmica (80mm/58mm) y reportes oficiales A4.</p>
@@ -816,7 +805,7 @@
           <div class="flex flex-wrap items-center gap-2 app-surface p-2">
             <span class="text-xs font-bold text-gray-700 pl-2 flex items-center gap-1">
               <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-              <span>Reporte:</span>
+              <span class="btn-resp-label">Reporte:</span>
             </span>
             <select id="report-period-type" onchange="onReportTypeChange()" class="input-clean text-xs py-1.5 px-2.5 font-medium">
               <option value="DIA">DEL DÍA / FECHA</option>
@@ -827,13 +816,13 @@
             </select>
             <input type="date" id="report-day-picker" class="input-clean text-xs py-1.5 px-2 hidden font-medium" />
             <input type="month" id="report-month-picker" class="input-clean text-xs py-1.5 px-2 font-medium" />
-            <button onclick="openPrintReportModal()" class="btn-brand text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+            <button onclick="openPrintReportModal()" class="btn-resp-pill btn-brand text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5" title="Vista Previa / Imprimir" aria-label="Vista Previa e Imprimir">
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-              <span>Vista Previa / Imprimir</span>
+              <span class="btn-resp-label">Vista Previa / Imprimir</span>
             </button>
-            <button onclick="switchTab('registrar-venta')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1">
+            <button onclick="switchTab('registrar-venta')" class="btn-resp-pill bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1" title="Nueva Venta" aria-label="Nueva Venta">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Nueva Venta</span>
+              <span class="btn-resp-label">Nueva Venta</span>
             </button>
           </div>
         </div>
@@ -897,14 +886,14 @@
            VISTA 5: COMPRAS Y ALMACÉN
            ===================================================================== -->
       <section id="view-almacen" class="hidden space-y-6">
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <div data-reveal class="view-header-bar flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Compras y Almacén de Repuestos</h1>
             <p class="text-xs text-gray-500 mt-0.5">Control de inventario físico e ingreso de mercadería. La edición de precios está protegida para Administradores.</p>
           </div>
-          <button onclick="openProductModal()" class="inline-flex items-center gap-2 btn-accent text-xs px-4 py-2.5 rounded-full shadow-sm self-start sm:self-auto">
+          <button onclick="openProductModal()" class="btn-resp-pill inline-flex items-center gap-2 btn-accent text-xs px-4 py-2.5 rounded-full shadow-sm flex-shrink-0" title="Nuevo Repuesto en Almacén" aria-label="Nuevo Repuesto en Almacén">
             <i data-lucide="package-plus" class="w-4 h-4"></i>
-            <span>Nuevo Repuesto en Almacén</span>
+            <span class="btn-resp-label">Nuevo Repuesto en Almacén</span>
           </button>
         </div>
 
@@ -1054,15 +1043,15 @@
            ===================================================================== -->
       <section id="view-billetera" class="hidden space-y-5">
         <!-- Tarjeta Hero Mobile-First de Billetera Personal -->
-        <div data-reveal class="wallet-hero">
+        <div data-reveal class="wallet-hero view-header-bar">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-amber-300">
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
               <span id="wallet-owner-pill">BILLETERA PRIVADA · SOLO TÚ PUEDES VERLA</span>
             </div>
-            <button type="button" onclick="exportMyWalletCSV()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white">
+            <button type="button" onclick="exportMyWalletCSV()" class="btn-resp-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white" title="Exportar mi CSV" aria-label="Exportar mi CSV">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Exportar mi CSV</span>
+              <span class="btn-resp-label">Exportar mi CSV</span>
             </button>
           </div>
 
@@ -1387,7 +1376,7 @@
           </div>
 
           <!-- Sub-pestañas estilo Juanchos -->
-          <div id="admin-subtabs-nav" class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-gray-200 shadow-sm text-xs">
+          <div id="admin-subtabs-nav" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-gray-200 shadow-sm text-xs w-full lg:w-auto">
             <button type="button" onclick="switchAdminSubtab('adm-usuarios')" data-admtab="adm-usuarios" class="px-3.5 py-2 rounded-xl font-bold btn-accent flex items-center gap-1.5">
               <i data-lucide="users" class="w-3.5 h-3.5"></i>
               <span>Usuarios e Iconos</span>
@@ -1659,7 +1648,7 @@
                   <button type="button" onclick="resetPrintPreviewZoom()" class="px-2 py-1 rounded-lg text-[10px] font-semibold text-gray-600 hover:text-gray-900">Ajustar</button>
                 </div>
               </div>
-              <div id="printer-live-preview-box" class="print-preview-viewport bg-slate-200/70 dark:bg-slate-900/80 rounded-2xl max-h-[620px]"></div>
+              <div id="printer-live-preview-box" class="print-preview-viewport print-preview-stage-bg rounded-2xl max-h-[620px]"></div>
             </div>
           </div>
         </div>
@@ -1858,8 +1847,8 @@
                   <label class="block text-gray-700 font-semibold mb-1">2. CIERRE DE SESIÓN TRAS BLOQUEO</label>
                   <select id="cfg-lock-logout-minutes" onchange="savePrivacyAndWorkflowSettings()" class="input-clean w-full text-xs font-semibold">
                     <option value="1">1 MINUTO</option>
-                    <option value="3" selected>3 MINUTOS (RECOMENDADO)</option>
-                    <option value="5">5 MINUTOS</option>
+                    <option value="3">3 MINUTOS</option>
+                    <option value="5" selected>5 MINUTOS (RECOMENDADO)</option>
                     <option value="10">10 MINUTOS</option>
                     <option value="0">NO CERRAR SESIÓN</option>
                   </select>
@@ -1996,17 +1985,17 @@
         </div>
 
         <div id="supabase-unlocked-content" class="hidden space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2">
+          <div class="view-header-bar flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
                 <h1 class="text-xl font-bold text-gray-900">Conexión a Supabase (Base de Datos en la Nube)</h1>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">MODO SEGURO · SIN ALTERAR TABLAS</span>
               </div>
               <p class="text-xs text-gray-500 mt-0.5">Tus tablas existentes (`almacen`, `clientes`, `ventas`, `compras`, `usuarios`) se mantienen 100% intactas.</p>
             </div>
-            <button onclick="copySupabaseSQL()" class="inline-flex items-center gap-2 btn-brand text-xs px-4 py-2.5 rounded-full shadow-sm">
+            <button onclick="copySupabaseSQL()" class="btn-resp-pill inline-flex items-center gap-2 btn-brand text-xs px-4 py-2.5 rounded-full shadow-sm flex-shrink-0" title="Copiar Script SQL" aria-label="Copiar Script SQL">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copiar Script SQL</span>
+              <span class="btn-resp-label">Copiar Script SQL</span>
             </button>
           </div>
 
@@ -2055,9 +2044,9 @@
   </div>
 
   <!-- =========================================================================
-       BARRA INFERIOR NATIVA MÓVIL (5 ACCESOS DIRECTOS EN CELULARES)
+       BARRA INFERIOR MÓVIL DESLIZABLE (SIN BOTÓN EXTRA ABAJO A LA DERECHA)
        ========================================================================= -->
-  <nav class="mobile-bottom-nav no-print" aria-label="Acceso rápido móvil">
+  <nav class="mobile-bottom-nav no-print" aria-label="Navegación rápida móvil">
     <button type="button" onclick="switchTab('inicio')" data-mobnav="inicio" class="mobile-nav-btn active">
       <i data-lucide="layout-grid" class="w-5 h-5"></i>
       <span>Inicio</span>
@@ -2070,13 +2059,33 @@
       <i data-lucide="shopping-cart" class="w-5 h-5"></i>
       <span>Vender</span>
     </button>
+    <button type="button" onclick="switchTab('historial-ventas')" data-mobnav="historial-ventas" class="mobile-nav-btn">
+      <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+      <span>Ventas</span>
+    </button>
+    <button type="button" onclick="switchTab('almacen')" data-mobnav="almacen" class="mobile-nav-btn">
+      <i data-lucide="package" class="w-5 h-5"></i>
+      <span>Almacén</span>
+    </button>
+    <button type="button" onclick="switchTab('clientes')" data-mobnav="clientes" class="mobile-nav-btn">
+      <i data-lucide="users" class="w-5 h-5"></i>
+      <span>Clientes</span>
+    </button>
     <button type="button" onclick="switchTab('billetera')" data-mobnav="billetera" class="mobile-nav-btn">
       <i data-lucide="wallet" class="w-5 h-5"></i>
       <span>Billetera</span>
     </button>
-    <button type="button" onclick="toggleMobileSidebar()" class="mobile-nav-btn">
-      <i data-lucide="menu" class="w-5 h-5"></i>
-      <span>Más</span>
+    <button type="button" onclick="switchTab('categorias-gastos')" data-mobnav="categorias-gastos" class="mobile-nav-btn hidden">
+      <i data-lucide="tags" class="w-5 h-5"></i>
+      <span>Categorías</span>
+    </button>
+    <button type="button" onclick="switchTab('administracion')" data-mobnav="administracion" class="mobile-nav-btn hidden">
+      <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+      <span>Ajustes</span>
+    </button>
+    <button type="button" onclick="switchTab('supabase')" data-mobnav="supabase" class="mobile-nav-btn hidden">
+      <i data-lucide="database" class="w-5 h-5"></i>
+      <span>SQL</span>
     </button>
   </nav>
 
@@ -2085,8 +2094,8 @@
        ========================================================================= -->
 
   <!-- MODAL: FICHA DE REPUESTO EN ALMACÉN -->
-  <div id="modal-producto" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-gray-200 view-enter my-auto">
+  <div id="modal-producto" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-gray-200 view-enter my-auto max-h-[92dvh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-gray-100">
         <h3 id="modal-producto-title" class="text-base font-bold text-gray-900">Ficha de Repuesto en Almacén</h3>
         <button onclick="closeProductModal()" class="text-gray-400 hover:text-gray-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -2233,7 +2242,7 @@
         </div>
       </div>
 
-      <div id="print-report-area" class="print-preview-viewport flex-1 bg-slate-100/80 dark:bg-slate-900/70 rounded-xl mt-3"></div>
+      <div id="print-report-area" class="print-preview-viewport print-preview-stage-bg flex-1 rounded-xl mt-3"></div>
     </div>
   </div>
 
@@ -2325,8 +2334,8 @@
   </div>
 
   <!-- MODAL: EDITAR REGISTRO DE VENTA -->
-  <div id="modal-editar-venta" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-200 view-enter text-xs my-auto">
+  <div id="modal-editar-venta" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-gray-200 view-enter text-xs my-auto max-h-[92dvh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-gray-100">
         <div>
           <h3 class="text-base font-bold text-gray-900">Editar Registro de Venta</h3>
@@ -2429,15 +2438,15 @@
     </div>
   </div>
 
-  <!-- MODAL: RECORTADOR 1:1 E ICONOS PREDETERMINADOS (PARA AVATARES, LOGO Y FAVICON) -->
-  <div id="modal-image-cropper" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-[85] hidden items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 view-enter text-xs my-auto space-y-4">
+  <!-- MODAL: RECORTADOR INTERACTIVO 1:1 CON RECUADRO MÓVIL + COMPRESIÓN DE PESO -->
+  <div id="modal-image-cropper" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-[85] hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-gray-200 view-enter text-xs my-auto space-y-4 max-h-[92dvh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-gray-100">
         <div>
           <h3 id="cropper-modal-title" class="text-base font-bold text-gray-900">Seleccionar Icono o Imagen (1:1)</h3>
-          <p id="cropper-modal-sub" class="text-[11px] text-gray-500">Elige un icono rápido o sube una imagen cuadrada (respeta PNG transparente).</p>
+          <p id="cropper-modal-sub" class="text-[11px] text-gray-500">Mueve el recuadro por toda la imagen para elegir el área exacta. Se comprime automáticamente.</p>
         </div>
-        <button type="button" onclick="closeImageCropper(null)" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeImageCropper(null)" class="text-gray-400 hover:text-gray-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <!-- Galería rápida de iconos vectoriales integrados -->
@@ -2446,9 +2455,9 @@
         <div id="cropper-preset-icons" class="grid grid-cols-6 gap-2"></div>
       </div>
 
-      <!-- Zona de Subida y Recorte 1:1 -->
+      <!-- Zona de Subida y Recorte 1:1 con Recuadro Desplazable en 2D -->
       <div class="pt-2 border-t border-gray-100 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold text-gray-700">O SUBIR DESDE TU DISPOSITIVO:</span>
           <button type="button" onclick="document.getElementById('cropper-file-input').click()" class="btn-brand px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1.5">
             <i data-lucide="upload" class="w-3.5 h-3.5"></i>
@@ -2457,13 +2466,30 @@
           <input type="file" id="cropper-file-input" accept="image/*" class="hidden" onchange="onCropperFileSelected(event)" />
         </div>
 
-        <div id="cropper-canvas-wrap" class="cropper-stage flex items-center justify-center">
-          <canvas id="cropper-canvas" width="240" height="240"></canvas>
+        <div id="cropper-canvas-wrap" class="cropper-stage">
+          <div id="cropper-frame-wrap" class="cropper-frame-wrap hidden">
+            <canvas id="cropper-canvas" width="240" height="240"></canvas>
+            <div id="cropper-crop-box" class="cropper-box" title="Arrastra hacia cualquier lado para elegir el área">
+              <div class="cropper-grid-lines"></div>
+              <div id="cropper-resize-handle" class="cropper-handle" title="Arrastra para ajustar el tamaño del recuadro"></div>
+            </div>
+          </div>
+          <div id="cropper-empty-hint" class="text-center px-4 text-[11px] text-gray-500">
+            Elige un icono arriba o sube una imagen para mover el recuadro de selección.
+          </div>
         </div>
 
         <div class="flex items-center gap-3">
-          <span class="text-[11px] text-gray-500 font-semibold">Zoom:</span>
-          <input type="range" id="cropper-zoom-range" min="1" max="3" step="0.02" value="1" oninput="onCropperZoomChange(this.value)" class="flex-1" />
+          <div class="w-11 h-11 rounded-xl border border-gray-200 bg-gray-50 overflow-hidden flex-shrink-0 flex items-center justify-center" title="Vista previa del recorte">
+            <canvas id="cropper-mini-preview" width="64" height="64" class="w-full h-full object-contain"></canvas>
+          </div>
+          <div class="flex-1 space-y-1">
+            <div class="flex items-center justify-between text-[11px] text-gray-600 font-semibold">
+              <span>Tamaño del recuadro:</span>
+              <span id="cropper-size-info" class="font-mono text-[10px] text-amber-600">-</span>
+            </div>
+            <input type="range" id="cropper-zoom-range" min="0.25" max="1" step="0.01" value="0.85" oninput="onCropperBoxScaleChange(this.value)" class="w-full" />
+          </div>
         </div>
       </div>
 

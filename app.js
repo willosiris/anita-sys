@@ -173,7 +173,7 @@ function createDefaultAdminConfig() {
     },
     privacy: {
       inactivityMinutes: 15,
-      lockLogoutMinutes: 3,
+      lockLogoutMinutes: 5,
       maskPasswords: true,
       lockoutAfter3Tries: true,
       privacyBlurDefault: false,
@@ -232,7 +232,7 @@ let loginPinBuffer = "";
 let inactivityRemainingSeconds = getInactivityLimitSeconds();
 let inactivityInterval = null;
 let lockAutoLogoutInterval = null;
-let lockAutoLogoutRemainingSeconds = 180;
+let lockAutoLogoutRemainingSeconds = 300;
 let isSessionLocked = false;
 let pendingAdminCallback = null;
 
@@ -352,10 +352,6 @@ function applyThemeAndAccent() {
     metaTheme.setAttribute("content", theme === "dark" ? "#090d16" : "#f3f5f8");
   }
 
-  document.querySelectorAll(".theme-mode-label").forEach(lbl => {
-    lbl.textContent = theme === "dark" ? "Noche" : "Día";
-  });
-
   const cardLight = document.getElementById("card-theme-light");
   const cardDark = document.getElementById("card-theme-dark");
   if (cardLight && cardDark) {
@@ -433,19 +429,23 @@ function applyBrandIdentityToDOM() {
   if (headWrap) headWrap.innerHTML = logoHtml;
   if (admLogo) admLogo.innerHTML = logoHtml;
 
-  // Color del nombre de la página adaptable a Modo Día y Modo Noche
+  // Color del nombre y slogan de la página adaptable a Modo Día y Modo Noche
   const colorMode = b.colorMode || "AUTO";
-  let lightColor = "#0c1424";
+  let lightColor = "#0f172a";
   let darkColor = "#f8fafc";
+  let subLightColor = "#b45309";
+  let subDarkColor = "#fbbf24";
   if (colorMode === "ACCENT") {
     lightColor = "var(--accent)";
     darkColor = "var(--accent)";
   } else if (colorMode === "CUSTOM") {
-    lightColor = b.colorLight || "#0c1424";
+    lightColor = b.colorLight || "#0f172a";
     darkColor = b.colorDark || "#f8fafc";
   }
   document.documentElement.style.setProperty("--brand-name-light", lightColor);
   document.documentElement.style.setProperty("--brand-name-dark", darkColor);
+  document.documentElement.style.setProperty("--brand-sub-light", subLightColor);
+  document.documentElement.style.setProperty("--brand-sub-dark", subDarkColor);
 
   const setTxt = (id, val) => {
     const el = document.getElementById(id);
@@ -465,7 +465,13 @@ function applyBrandIdentityToDOM() {
   const favLink = document.getElementById("faviconLink");
   if (favLink) {
     favLink.href = favHref;
-    favLink.type = favHref.startsWith("data:image/png") ? "image/png" : "image/svg+xml";
+    favLink.type = favHref.startsWith("data:image/webp")
+      ? "image/webp"
+      : favHref.startsWith("data:image/jpeg")
+      ? "image/jpeg"
+      : favHref.startsWith("data:image/png")
+      ? "image/png"
+      : "image/svg+xml";
   }
   const admFav = document.getElementById("adm-preview-favicon");
   if (admFav) admFav.src = favHref;
@@ -532,13 +538,13 @@ function updateSyncStatusBadge(online, textMsg) {
   if (!badge || !dot || !text) return;
 
   if (online) {
-    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold";
-    dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
-    text.textContent = textMsg || "Supabase Conectado";
+    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold whitespace-nowrap flex-shrink-0";
+    dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0";
+    text.textContent = textMsg || "Conectado";
   } else {
-    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-amber-50 text-amber-800 border border-amber-200 font-semibold";
-    dot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
-    text.textContent = textMsg || "Modo Local (Offline)";
+    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-amber-50 text-amber-800 border border-amber-200 font-semibold whitespace-nowrap flex-shrink-0";
+    dot.className = "w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0";
+    text.textContent = textMsg || "Desconectado";
   }
 }
 
@@ -559,12 +565,12 @@ function initSupabaseClient() {
 async function syncFromSupabase(showFeedback = false) {
   if (!supabaseClient) initSupabaseClient();
   if (!supabaseClient) {
-    updateSyncStatusBadge(false, "Sin cliente Supabase");
+    updateSyncStatusBadge(false, "Desconectado");
     return;
   }
 
   try {
-    updateSyncStatusBadge(true, "Sincronizando...");
+    updateSyncStatusBadge(true, "Conectado");
 
     const [resAlmacen, resClientes, resVentas, resCompras, resUsuarios] = await Promise.all([
       supabaseClient.from("almacen").select("*").order("id", { ascending: true }),
@@ -665,7 +671,7 @@ async function syncFromSupabase(showFeedback = false) {
     await syncAdditiveTablesFromSupabase();
 
     saveLocalBackup();
-    updateSyncStatusBadge(true, "Supabase Conectado");
+    updateSyncStatusBadge(true, "Conectado");
     renderLoginUserCards();
     renderAll();
     if (showFeedback) {
@@ -673,7 +679,7 @@ async function syncFromSupabase(showFeedback = false) {
     }
   } catch (err) {
     console.warn("Aviso al sincronizar con Supabase:", err);
-    updateSyncStatusBadge(false, "Modo Local Activo");
+    updateSyncStatusBadge(false, "Desconectado");
     if (showFeedback) {
       showToast("Trabajando con caché local. Verifica conexión a internet.", "warning");
     }
@@ -692,7 +698,8 @@ async function syncAdditiveTablesFromSupabase() {
       .maybeSingle();
 
     if (!cfgErr && cfgData) {
-      if (cfgData.config_json && typeof cfgData.config_json === "object") {
+      const hasJson = cfgData.config_json && typeof cfgData.config_json === "object" && Object.keys(cfgData.config_json).length > 0;
+      if (hasJson) {
         adminConfig = {
           ...adminConfig,
           ...cfgData.config_json,
@@ -702,7 +709,9 @@ async function syncAdditiveTablesFromSupabase() {
             name: cfgData.page_name || cfgData.config_json.brand?.name || adminConfig.brand.name,
             subtitle: cfgData.company_slogan || cfgData.config_json.brand?.subtitle || adminConfig.brand.subtitle,
             pageTitle: cfgData.page_title ?? cfgData.config_json.brand?.pageTitle ?? adminConfig.brand.pageTitle,
-            ruc: cfgData.company_ruc ?? cfgData.config_json.brand?.ruc ?? adminConfig.brand.ruc
+            ruc: cfgData.company_ruc ?? cfgData.config_json.brand?.ruc ?? adminConfig.brand.ruc,
+            logoDataUrl: cfgData.logo_data_url || cfgData.config_json.brand?.logoDataUrl || adminConfig.brand.logoDataUrl,
+            faviconDataUrl: cfgData.favicon_data_url || cfgData.config_json.brand?.faviconDataUrl || adminConfig.brand.faviconDataUrl
           }
         };
       } else {
@@ -710,6 +719,8 @@ async function syncAdditiveTablesFromSupabase() {
         if (cfgData.company_slogan) adminConfig.brand.subtitle = cfgData.company_slogan;
         if (cfgData.page_title !== undefined) adminConfig.brand.pageTitle = cfgData.page_title || "";
         if (cfgData.company_ruc !== undefined) adminConfig.brand.ruc = cfgData.company_ruc || "";
+        if (cfgData.logo_data_url) adminConfig.brand.logoDataUrl = cfgData.logo_data_url;
+        if (cfgData.favicon_data_url) adminConfig.brand.faviconDataUrl = cfgData.favicon_data_url;
       }
       saveAdminConfig(false);
       applyThemeAndAccent();
@@ -1236,6 +1247,11 @@ function updateUserUI() {
     }
   });
 
+  ["categorias-gastos", "administracion", "supabase"].forEach(tabKey => {
+    const mobBtn = document.querySelector(`.mobile-nav-btn[data-mobnav="${tabKey}"]`);
+    if (mobBtn) mobBtn.classList.toggle("hidden", !isAdmin);
+  });
+
   const unlocked = (state.supabaseGateUnlocked || hasPermission("acceso_sql")) && !readOnly;
   setLucideIcon("nav-sql-lock-icon", unlocked ? "unlock" : "lock", unlocked ? "w-3.5 h-3.5 text-emerald-400" : "w-3.5 h-3.5 text-amber-400");
 
@@ -1254,6 +1270,7 @@ function logoutToLoginScreen(reasonMsg = "") {
   try {
     localStorage.removeItem("anarosa_session_user");
     localStorage.removeItem("anarosa_last_activity");
+    localStorage.removeItem("anarosa_lock_deadline");
   } catch (e) {}
   if (inactivityInterval) clearInterval(inactivityInterval);
   const lockEl = document.getElementById("inactivity-lock-screen");
@@ -1266,34 +1283,25 @@ function logoutToLoginScreen(reasonMsg = "") {
 
 function startInactivityMonitor(keepRemaining = false) {
   const limitSec = getInactivityLimitSeconds();
-  const wrap = document.getElementById("inactivity-countdown-wrap");
   if (inactivityInterval) clearInterval(inactivityInterval);
 
   if (limitSec <= 0) {
-    if (wrap) wrap.classList.add("hidden");
     return;
   }
-  if (wrap) wrap.classList.remove("hidden");
 
   if (!keepRemaining || inactivityRemainingSeconds <= 0 || inactivityRemainingSeconds > limitSec) {
     inactivityRemainingSeconds = limitSec;
   }
   isSessionLocked = false;
 
-  const updateDisp = () => {
-    const m = String(Math.floor(inactivityRemainingSeconds / 60)).padStart(2, "0");
-    const s = String(inactivityRemainingSeconds % 60).padStart(2, "0");
-    const disp = document.getElementById("inactivity-countdown-display");
-    if (disp) disp.textContent = `${m}:${s}`;
-  };
-  updateDisp();
-
   inactivityInterval = setInterval(() => {
     if (!state.currentUser || isSessionLocked) return;
     const currentLimit = getInactivityLimitSeconds();
     if (currentLimit <= 0) return;
-    inactivityRemainingSeconds--;
-    updateDisp();
+
+    const lastTouch = Number(localStorage.getItem("anarosa_last_activity") || Date.now());
+    const elapsedSec = Math.floor((Date.now() - lastTouch) / 1000);
+    inactivityRemainingSeconds = Math.max(0, currentLimit - elapsedSec);
     if (inactivityRemainingSeconds <= 0) {
       triggerInactivityLock();
     }
@@ -1304,7 +1312,7 @@ let lastActivityTouchMs = 0;
 function resetInactivityTimer() {
   if (!state.currentUser || isSessionLocked) return;
   const now = Date.now();
-  if (now - lastActivityTouchMs < 2000) return; // Evita escrituras innecesarias en mousemove
+  if (now - lastActivityTouchMs < 2000) return;
   lastActivityTouchMs = now;
 
   const limitSec = getInactivityLimitSeconds();
@@ -1313,10 +1321,6 @@ function resetInactivityTimer() {
   try {
     localStorage.setItem("anarosa_last_activity", String(now));
   } catch (e) {}
-  const m = String(Math.floor(limitSec / 60)).padStart(2, "0");
-  const s = String(limitSec % 60).padStart(2, "0");
-  const disp = document.getElementById("inactivity-countdown-display");
-  if (disp) disp.textContent = `${m}:${s}`;
 }
 
 ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach(evt => {
@@ -1324,13 +1328,28 @@ function resetInactivityTimer() {
 });
 
 function getLockLogoutLimitSeconds() {
-  const mins = Number(adminConfig.privacy.lockLogoutMinutes ?? 3);
+  const mins = Number(adminConfig.privacy.lockLogoutMinutes ?? 5);
   return mins > 0 ? mins * 60 : 0;
 }
 
-function triggerInactivityLock() {
+function triggerInactivityLock(preserveDeadline = false) {
   if (!state.currentUser) return;
   closeTouchNumpad();
+
+  const logoutSec = getLockLogoutLimitSeconds();
+  let lockDeadlineMs = 0;
+  if (logoutSec > 0) {
+    const savedDeadline = preserveDeadline ? Number(localStorage.getItem("anarosa_lock_deadline") || 0) : 0;
+    lockDeadlineMs = savedDeadline > 0 ? savedDeadline : (Date.now() + logoutSec * 1000);
+    if (Date.now() >= lockDeadlineMs) {
+      logoutToLoginScreen("Sesión cerrada automáticamente tras superar el tiempo de bloqueo");
+      return;
+    }
+    try {
+      localStorage.setItem("anarosa_lock_deadline", String(lockDeadlineMs));
+    } catch (_) {}
+  }
+
   isSessionLocked = true;
   document.getElementById("lock-screen-username").textContent = state.currentUser.username;
   document.getElementById("lock-screen-avatar-wrap").innerHTML = renderUserAvatarHtml(state.currentUser.username, true);
@@ -1340,37 +1359,34 @@ function triggerInactivityLock() {
   lockModal.classList.remove("hidden");
   lockModal.classList.add("flex");
 
-  // Contador interno: si pasa el tiempo configurado (ej. 3 min) en bloqueo, cierra sesión automáticamente
+  // Contador real basado en reloj del sistema: si pasan 5 min (o el tiempo configurado) sin ingresar datos, vuelve al login principal
   if (lockAutoLogoutInterval) {
     clearInterval(lockAutoLogoutInterval);
     lockAutoLogoutInterval = null;
   }
-  const logoutSec = getLockLogoutLimitSeconds();
   const wrap = document.getElementById("lock-auto-logout-wrap");
   const timerEl = document.getElementById("lock-auto-logout-timer");
-  if (logoutSec > 0) {
-    lockAutoLogoutRemainingSeconds = logoutSec;
+  if (logoutSec > 0 && lockDeadlineMs > 0) {
     if (wrap) wrap.classList.remove("hidden");
-    const renderLockTimer = () => {
-      const m = String(Math.floor(lockAutoLogoutRemainingSeconds / 60)).padStart(2, "0");
-      const s = String(lockAutoLogoutRemainingSeconds % 60).padStart(2, "0");
-      if (timerEl) timerEl.textContent = `${m}:${s}`;
-    };
-    renderLockTimer();
-    lockAutoLogoutInterval = setInterval(() => {
+    const updateLockTimer = () => {
       if (!isSessionLocked || !state.currentUser) {
         clearInterval(lockAutoLogoutInterval);
         lockAutoLogoutInterval = null;
         return;
       }
-      lockAutoLogoutRemainingSeconds--;
-      renderLockTimer();
-      if (lockAutoLogoutRemainingSeconds <= 0) {
+      const rem = Math.max(0, Math.ceil((lockDeadlineMs - Date.now()) / 1000));
+      lockAutoLogoutRemainingSeconds = rem;
+      const m = String(Math.floor(rem / 60)).padStart(2, "0");
+      const s = String(rem % 60).padStart(2, "0");
+      if (timerEl) timerEl.textContent = `${m}:${s}`;
+      if (rem <= 0) {
         clearInterval(lockAutoLogoutInterval);
         lockAutoLogoutInterval = null;
-        logoutToLoginScreen("Sesión cerrada automáticamente por tiempo de bloqueo");
+        logoutToLoginScreen("Sesión cerrada automáticamente tras 5 minutos sin ingresar datos");
       }
-    }, 1000);
+    };
+    updateLockTimer();
+    lockAutoLogoutInterval = setInterval(updateLockTimer, 1000);
   } else if (wrap) {
     wrap.classList.add("hidden");
   }
@@ -1391,6 +1407,7 @@ function handleUnlockSession(e) {
     }
     inactivityRemainingSeconds = getInactivityLimitSeconds() || 900;
     try {
+      localStorage.removeItem("anarosa_lock_deadline");
       localStorage.setItem("anarosa_last_activity", String(Date.now()));
     } catch (e) {}
     const lockModal = document.getElementById("inactivity-lock-screen");
@@ -1406,11 +1423,25 @@ function restoreActiveSession() {
   const savedUserStr = localStorage.getItem("anarosa_session_user");
   if (!savedUserStr) return false;
   try {
+    const savedDeadline = Number(localStorage.getItem("anarosa_lock_deadline") || 0);
+    if (savedDeadline > 0 && Date.now() >= savedDeadline) {
+      logoutToLoginScreen("Sesión cerrada automáticamente tras superar el tiempo de bloqueo");
+      return false;
+    }
+
     const savedUser = JSON.parse(savedUserStr);
     const lastActivity = Number(localStorage.getItem("anarosa_last_activity") || Date.now());
     const elapsedSeconds = Math.floor((Date.now() - lastActivity) / 1000);
     const savedTab = sessionStorage.getItem("anarosa_active_tab") || "inicio";
     const limitSec = getInactivityLimitSeconds();
+
+    if (savedDeadline > 0) {
+      inactivityRemainingSeconds = 0;
+      loginAsUser(savedUser, true);
+      switchTab(savedTab);
+      triggerInactivityLock(true);
+      return true;
+    }
 
     if (limitSec <= 0 || elapsedSeconds < limitSec) {
       inactivityRemainingSeconds = limitSec > 0 ? Math.max(1, limitSec - elapsedSeconds) : 0;
@@ -1421,7 +1452,7 @@ function restoreActiveSession() {
       inactivityRemainingSeconds = 0;
       loginAsUser(savedUser, true);
       switchTab(savedTab);
-      triggerInactivityLock();
+      triggerInactivityLock(false);
       return true;
     }
   } catch (e) {
@@ -1744,8 +1775,12 @@ function applyDesktopSidebarState() {
     collapsed ? "panel-left-open" : "panel-left-close",
     "w-4 h-4 text-amber-600"
   );
-  const lbl = document.getElementById("desktop-sidebar-toggle-label");
-  if (lbl) lbl.textContent = collapsed ? "Mostrar Menú" : "Ocultar Menú";
+  const toggleBtn = document.getElementById("btn-desktop-sidebar-toggle");
+  if (toggleBtn) {
+    const tip = collapsed ? "Mostrar menú" : "Ocultar menú";
+    toggleBtn.setAttribute("title", tip);
+    toggleBtn.setAttribute("aria-label", tip);
+  }
   refreshIcons();
 }
 
@@ -1850,19 +1885,32 @@ function switchTab(tabName) {
     if (!view || !navBtn) return;
 
     const isHiddenNav = adminOnlyTabs.includes(t) && !isAdmin;
+    navBtn.classList.remove("hidden", "flex", "active");
+    navBtn.classList.add("sidebar-nav-btn");
+    if (isHiddenNav) {
+      navBtn.classList.add("hidden");
+    } else {
+      navBtn.classList.add("flex");
+    }
+
     if (t === tabName) {
       view.classList.remove("hidden", "view-enter");
       void view.offsetWidth;
       view.classList.add("view-enter");
-      navBtn.className = `w-full ${isHiddenNav ? "hidden" : "flex"} items-center gap-3 px-3.5 py-2.5 rounded-xl bg-amber-500 text-[#090d16] font-bold shadow-sm transition text-left`;
+      navBtn.classList.add("active");
     } else {
       view.classList.add("hidden");
-      navBtn.className = `w-full ${isHiddenNav ? "hidden" : "flex"} items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition text-left`;
     }
   });
 
   document.querySelectorAll(".mobile-nav-btn[data-mobnav]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.mobnav === tabName);
+    const isAct = btn.dataset.mobnav === tabName;
+    btn.classList.toggle("active", isAct);
+    if (isAct && window.innerWidth < 768) {
+      try {
+        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      } catch (_) {}
+    }
   });
 
   if (window.innerWidth < 768) {
@@ -4159,7 +4207,11 @@ function attemptDeleteClient(id) {
     confirmText: "Eliminar Cliente",
     onConfirm: async () => {
       if (supabaseClient) {
-        await supabaseClient.from("clientes").delete().eq("id", id);
+        const { error } = await supabaseClient.from("clientes").delete().eq("id", id);
+        if (error) {
+          showToast("Error eliminando cliente: " + error.message, "warning");
+          return;
+        }
         await syncFromSupabase(false);
       } else {
         state.clientes = state.clientes.filter(x => x.id !== id);
@@ -4480,7 +4532,7 @@ function renderWalletView() {
   const breakdownBox = document.getElementById("wallet-category-breakdown");
 
   if (sortedCats.length === 0) {
-    stackedBar.innerHTML = `<div class="w-full h-full bg-gray-200 dark:bg-slate-700"></div>`;
+    stackedBar.innerHTML = `<div class="wallet-stacked-empty"></div>`;
     breakdownBox.innerHTML = `<p class="col-span-full text-xs text-gray-500">Aún no registraste gastos personales en este periodo.</p>`;
   } else {
     stackedBar.innerHTML = sortedCats.map(c => {
@@ -4632,13 +4684,17 @@ async function recordLoanWalletImpactEntry({ type, amount, method, date, note })
   let newId = Date.now() + Math.floor(Math.random() * 1000);
   const uname = String(state.currentUser.username).trim();
 
+  const catIdSafe = adminConfig.walletCategories.some(c => c.id === "cat_ahorro")
+    ? "cat_ahorro"
+    : (adminConfig.walletCategories[0]?.id || null);
+
   if (supabaseClient) {
     try {
       const { data: ins, error } = await supabaseClient.from("billetera_personal").insert([{
         username: uname,
         tipo: type,
         monto: amount,
-        categoria_id: "cat_ahorro",
+        categoria_id: catIdSafe,
         categoria_nombre: isIncome ? "PRÉSTAMO / COBRO" : "PAGO DE DEUDA / PRÉSTAMO",
         categoria_color: isIncome ? "#10b981" : "#ef4444",
         categoria_icono: "piggy-bank",
@@ -4654,7 +4710,7 @@ async function recordLoanWalletImpactEntry({ type, amount, method, date, note })
     id: newId,
     type,
     amount,
-    catId: "cat_ahorro",
+    catId: catIdSafe || "cat_ahorro",
     catName: isIncome ? "PRÉSTAMO / COBRO" : "PAGO DE DEUDA / PRÉSTAMO",
     catColor: isIncome ? "#10b981" : "#ef4444",
     catIcon: "piggy-bank",
@@ -5090,8 +5146,9 @@ function updateUserFormAvatarPreview() {
 async function pickUserFormAvatar() {
   const picked = await openImageCropperModal({
     title: "Icono / Foto del Usuario (1:1)",
-    subtitle: "Elige un icono rápido o sube y recorta una foto cuadrada.",
-    initialUrl: state.tempUserFormAvatar
+    subtitle: "Mueve el recuadro sobre la imagen para encuadrar. Se optimiza al guardar.",
+    initialUrl: state.tempUserFormAvatar,
+    role: "avatar"
   });
   if (picked) {
     state.tempUserFormAvatar = picked;
@@ -5108,8 +5165,9 @@ async function changeUserAvatarDirect(username) {
   const currentUrl = getUserAvatarUrl(username);
   const picked = await openImageCropperModal({
     title: `Cambiar Icono de ${username}`,
-    subtitle: "Elige un icono o recorta una imagen en formato cuadrado 1:1.",
-    initialUrl: currentUrl
+    subtitle: "Mueve el recuadro hacia cualquier lado para seleccionar el área cuadrada.",
+    initialUrl: currentUrl,
+    role: "avatar"
   });
   if (picked !== null) {
     if (picked) adminConfig.userAvatars[username.trim().toLowerCase()] = picked;
@@ -5312,10 +5370,18 @@ async function handleSaveUser(e) {
 
   if (supabaseClient) {
     if (editId) {
-      await supabaseClient.from("usuarios").update(dbPayload).eq("id", Number(editId));
+      const { error } = await supabaseClient.from("usuarios").update(dbPayload).eq("id", Number(editId));
+      if (error) {
+        showToast("Error actualizando usuario: " + error.message, "warning");
+        return;
+      }
       showToast(`Usuario ${username} actualizado`, "success");
     } else {
-      await supabaseClient.from("usuarios").insert([dbPayload]);
+      const { error } = await supabaseClient.from("usuarios").insert([dbPayload]);
+      if (error) {
+        showToast("Error creando usuario: " + error.message, "warning");
+        return;
+      }
       showToast(`Usuario ${username} creado`, "success");
     }
     await syncFromSupabase(false);
@@ -5341,12 +5407,16 @@ async function toggleUserPerm(userId, permKey, val) {
   usr.permissions[permKey] = Boolean(val);
 
   if (supabaseClient) {
-    await supabaseClient.from("usuarios").update({
+    const { error } = await supabaseClient.from("usuarios").update({
       perm_delete_sales: usr.permissions.eliminar_ventas,
       perm_edit_prices: usr.permissions.modificar_precios,
       perm_sql: usr.permissions.acceso_sql,
       perm_users: usr.permissions.gestionar_usuarios
     }).eq("id", userId);
+    if (error) {
+      showToast("Error actualizando permisos: " + error.message, "warning");
+      return;
+    }
     await syncFromSupabase(false);
   } else {
     saveLocalBackup();
@@ -5365,7 +5435,11 @@ function attemptDeleteUser(userId) {
     confirmText: "Eliminar Usuario",
     onConfirm: async () => {
       if (supabaseClient) {
-        await supabaseClient.from("usuarios").delete().eq("id", userId);
+        const { error } = await supabaseClient.from("usuarios").delete().eq("id", userId);
+        if (error) {
+          showToast("Error eliminando usuario: " + error.message, "warning");
+          return;
+        }
         await syncFromSupabase(false);
       } else {
         state.usuarios = state.usuarios.filter(u => u.id !== userId);
@@ -5611,29 +5685,31 @@ function restoreDefaultBranding() {
 async function changeBrandLogo() {
   const picked = await openImageCropperModal({
     title: "Cambiar Logo Principal (1:1)",
-    subtitle: "Sube tu logo (PNG transparente o JPG) o selecciona un emblema.",
-    initialUrl: adminConfig.brand.logoDataUrl
+    subtitle: "Mueve el recuadro por la imagen para encuadrar tu logo. Se comprime automáticamente.",
+    initialUrl: adminConfig.brand.logoDataUrl,
+    role: "logo"
   });
   if (picked) {
     adminConfig.brand.logoDataUrl = picked;
     saveAdminConfig();
     applyBrandIdentityToDOM();
     renderPrinterLivePreview();
-    showToast("Logo principal actualizado", "success");
+    showToast("Logo principal actualizado y optimizado", "success");
   }
 }
 
 async function changePageFavicon() {
   const picked = await openImageCropperModal({
     title: "Cambiar Icono de la Pestaña (Favicon)",
-    subtitle: "Selecciona o recorta el icono que aparecerá en la pestaña del navegador.",
-    initialUrl: adminConfig.brand.faviconDataUrl
+    subtitle: "Mueve el recuadro para seleccionar el área del icono. Se optimiza automáticamente.",
+    initialUrl: adminConfig.brand.faviconDataUrl,
+    role: "favicon"
   });
   if (picked) {
     adminConfig.brand.faviconDataUrl = picked;
     saveAdminConfig();
     applyBrandIdentityToDOM();
-    showToast("Icono de la pestaña (Favicon) actualizado", "success");
+    showToast("Icono de pestaña actualizado y optimizado", "success");
   }
 }
 
@@ -5643,7 +5719,7 @@ function populateAdminPrivacyForm() {
   const w = adminConfig.workflow;
   document.getElementById("cfg-inactivity-minutes").value = String(p.inactivityMinutes ?? 15);
   const lockLogoutEl = document.getElementById("cfg-lock-logout-minutes");
-  if (lockLogoutEl) lockLogoutEl.value = String(p.lockLogoutMinutes ?? 3);
+  if (lockLogoutEl) lockLogoutEl.value = String(p.lockLogoutMinutes ?? 5);
   document.getElementById("cfg-mask-passwords").checked = Boolean(p.maskPasswords);
   document.getElementById("cfg-lockout-3-tries").checked = Boolean(p.lockoutAfter3Tries);
   document.getElementById("cfg-privacy-blur-default").checked = Boolean(p.privacyBlurDefault);
@@ -5660,7 +5736,7 @@ function populateAdminPrivacyForm() {
 function savePrivacyAndWorkflowSettings() {
   adminConfig.privacy = {
     inactivityMinutes: Number(document.getElementById("cfg-inactivity-minutes").value ?? 15),
-    lockLogoutMinutes: Number(document.getElementById("cfg-lock-logout-minutes")?.value ?? 3),
+    lockLogoutMinutes: Number(document.getElementById("cfg-lock-logout-minutes")?.value ?? 5),
     maskPasswords: document.getElementById("cfg-mask-passwords").checked,
     lockoutAfter3Tries: document.getElementById("cfg-lockout-3-tries").checked,
     privacyBlurDefault: document.getElementById("cfg-privacy-blur-default").checked,
@@ -5704,23 +5780,25 @@ function exportSafeLocalBackupJSON() {
 }
 
 // ============================================================================
-// 13. RECORTADOR INTERACTIVO 1:1 (ESTILO JUANCHOS · PNG TRANSPARENTE)
+// 13. RECORTADOR INTERACTIVO 2D (RECUADRO MÓVIL + COMPRESIÓN PARA BASE DE DATOS)
 // ============================================================================
 let cropperResolver = null;
 let cropperImgObj = null;
-let cropperBaseScale = 1;
-let cropperZoom = 1;
-let cropperOffX = 0;
-let cropperOffY = 0;
-let cropperDragging = false;
-let cropperStartX = 0;
-let cropperStartY = 0;
+let cropperRole = "avatar"; // "avatar" | "logo" | "favicon"
+let cropperDispW = 240;
+let cropperDispH = 240;
+let cropperBoxX = 0;
+let cropperBoxY = 0;
+let cropperBoxSize = 160;
+let cropperBoxScale = 0.85;
+let cropperInteraction = null; // { mode: 'move' | 'resize', startClientX, startClientY, origX, origY, origSize }
 
-function openImageCropperModal({ title, subtitle, initialUrl = "" }) {
+function openImageCropperModal({ title, subtitle, initialUrl = "", role = "avatar" }) {
   return new Promise(resolve => {
     cropperResolver = resolve;
+    cropperRole = role || "avatar";
     document.getElementById("cropper-modal-title").textContent = title || "Seleccionar Icono o Imagen 1:1";
-    document.getElementById("cropper-modal-sub").textContent = subtitle || "Elige un icono rápido o recorta tu imagen.";
+    document.getElementById("cropper-modal-sub").textContent = subtitle || "Mueve el recuadro por la imagen para elegir el área. Se comprime automáticamente.";
 
     const presetGrid = document.getElementById("cropper-preset-icons");
     presetGrid.innerHTML = PRESET_AVATARS.map((p, idx) => `
@@ -5731,13 +5809,18 @@ function openImageCropperModal({ title, subtitle, initialUrl = "" }) {
     `).join("");
 
     cropperImgObj = null;
-    cropperZoom = 1;
-    cropperOffX = 0;
-    cropperOffY = 0;
-    document.getElementById("cropper-zoom-range").value = "1";
-    const canvas = document.getElementById("cropper-canvas");
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    cropperBoxScale = 0.85;
+    const rangeEl = document.getElementById("cropper-zoom-range");
+    if (rangeEl) rangeEl.value = "0.85";
+    const frameWrap = document.getElementById("cropper-frame-wrap");
+    const emptyHint = document.getElementById("cropper-empty-hint");
+    const sizeInfo = document.getElementById("cropper-size-info");
+    if (frameWrap) frameWrap.classList.add("hidden");
+    if (emptyHint) emptyHint.classList.remove("hidden");
+    if (sizeInfo) sizeInfo.textContent = "-";
+
+    const miniPrev = document.getElementById("cropper-mini-preview");
+    if (miniPrev) miniPrev.getContext("2d").clearRect(0, 0, miniPrev.width, miniPrev.height);
 
     if (initialUrl) loadCropperImageSrc(initialUrl);
 
@@ -5757,14 +5840,45 @@ function selectPresetCropperIcon(idx) {
 function loadCropperImageSrc(src) {
   const img = new Image();
   img.onload = () => {
-    const canvas = document.getElementById("cropper-canvas");
+    const stageEl = document.getElementById("cropper-canvas-wrap");
+    const maxStageW = Math.min(272, (stageEl?.clientWidth || 272) - 8);
+    const maxStageH = 232;
+    const natW = Math.max(1, img.naturalWidth || img.width);
+    const natH = Math.max(1, img.naturalHeight || img.height);
+    const fitScale = Math.min(maxStageW / natW, maxStageH / natH);
+
     cropperImgObj = img;
-    cropperBaseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
-    cropperZoom = 1;
-    cropperOffX = 0;
-    cropperOffY = 0;
-    document.getElementById("cropper-zoom-range").value = "1";
-    drawCropperCanvas();
+    cropperDispW = Math.max(60, Math.round(natW * fitScale));
+    cropperDispH = Math.max(60, Math.round(natH * fitScale));
+
+    const canvas = document.getElementById("cropper-canvas");
+    canvas.width = cropperDispW;
+    canvas.height = cropperDispH;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, cropperDispW, cropperDispH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, cropperDispW, cropperDispH);
+
+    const frameWrap = document.getElementById("cropper-frame-wrap");
+    const emptyHint = document.getElementById("cropper-empty-hint");
+    if (frameWrap) {
+      frameWrap.style.width = `${cropperDispW}px`;
+      frameWrap.style.height = `${cropperDispH}px`;
+      frameWrap.classList.remove("hidden");
+    }
+    if (emptyHint) emptyHint.classList.add("hidden");
+
+    const minDim = Math.min(cropperDispW, cropperDispH);
+    cropperBoxScale = 0.85;
+    cropperBoxSize = Math.max(36, Math.round(minDim * cropperBoxScale));
+    cropperBoxX = Math.round((cropperDispW - cropperBoxSize) / 2);
+    cropperBoxY = Math.round((cropperDispH - cropperBoxSize) / 2);
+
+    const rangeEl = document.getElementById("cropper-zoom-range");
+    if (rangeEl) rangeEl.value = String(cropperBoxScale);
+
+    updateCropperBoxDOM();
   };
   img.src = src;
 }
@@ -5778,44 +5892,237 @@ function onCropperFileSelected(e) {
   reader.readAsDataURL(file);
 }
 
-function onCropperZoomChange(val) {
-  cropperZoom = parseFloat(val) || 1;
-  drawCropperCanvas();
+function clampCropperBox() {
+  const minDim = Math.min(cropperDispW, cropperDispH);
+  const minSize = Math.min(36, minDim);
+  cropperBoxSize = Math.max(minSize, Math.min(minDim, Math.round(cropperBoxSize)));
+  cropperBoxX = Math.max(0, Math.min(cropperDispW - cropperBoxSize, Math.round(cropperBoxX)));
+  cropperBoxY = Math.max(0, Math.min(cropperDispH - cropperBoxSize, Math.round(cropperBoxY)));
+  cropperBoxScale = minDim > 0 ? cropperBoxSize / minDim : 1;
 }
 
-function drawCropperCanvas() {
-  const canvas = document.getElementById("cropper-canvas");
-  if (!canvas || !cropperImgObj) return;
-  const ctx = canvas.getContext("2d");
-  const size = canvas.width;
-  const w = cropperImgObj.width * cropperBaseScale * cropperZoom;
-  const h = cropperImgObj.height * cropperBaseScale * cropperZoom;
-  const maxX = Math.max(0, (w - size) / 2);
-  const maxY = Math.max(0, (h - size) / 2);
-  cropperOffX = Math.min(maxX, Math.max(-maxX, cropperOffX));
-  cropperOffY = Math.min(maxY, Math.max(-maxY, cropperOffY));
+function updateCropperBoxDOM() {
+  if (!cropperImgObj) return;
+  clampCropperBox();
 
-  ctx.clearRect(0, 0, size, size);
-  ctx.drawImage(cropperImgObj, (size - w) / 2 + cropperOffX, (size - h) / 2 + cropperOffY, w, h);
+  const box = document.getElementById("cropper-crop-box");
+  if (box) {
+    box.style.width = `${cropperBoxSize}px`;
+    box.style.height = `${cropperBoxSize}px`;
+    box.style.transform = `translate3d(${cropperBoxX}px, ${cropperBoxY}px, 0)`;
+  }
+
+  const rangeEl = document.getElementById("cropper-zoom-range");
+  if (rangeEl && document.activeElement !== rangeEl) {
+    rangeEl.value = cropperBoxScale.toFixed(2);
+  }
+
+  // Actualizar miniatura en vivo y cálculo de resolución fuente
+  const natW = cropperImgObj.naturalWidth || cropperImgObj.width;
+  const natH = cropperImgObj.naturalHeight || cropperImgObj.height;
+  const srcX = (cropperBoxX / cropperDispW) * natW;
+  const srcY = (cropperBoxY / cropperDispH) * natH;
+  const srcSize = Math.max(1, (cropperBoxSize / cropperDispW) * natW);
+
+  const mini = document.getElementById("cropper-mini-preview");
+  if (mini) {
+    const mctx = mini.getContext("2d");
+    mctx.clearRect(0, 0, mini.width, mini.height);
+    mctx.imageSmoothingEnabled = true;
+    mctx.imageSmoothingQuality = "high";
+    mctx.drawImage(cropperImgObj, srcX, srcY, srcSize, srcSize, 0, 0, mini.width, mini.height);
+  }
+
+  const targetDim = cropperRole === "favicon" ? 64 : cropperRole === "logo" ? 192 : 128;
+  const sizeInfo = document.getElementById("cropper-size-info");
+  if (sizeInfo) {
+    sizeInfo.textContent = `${Math.round(srcSize)}px → ${targetDim}×${targetDim}px`;
+  }
+}
+
+function onCropperBoxScaleChange(val) {
+  if (!cropperImgObj) return;
+  const minDim = Math.min(cropperDispW, cropperDispH);
+  const scale = Math.max(0.25, Math.min(1, parseFloat(val) || 0.85));
+  const prevCenterX = cropperBoxX + cropperBoxSize / 2;
+  const prevCenterY = cropperBoxY + cropperBoxSize / 2;
+
+  cropperBoxSize = Math.round(minDim * scale);
+  cropperBoxX = Math.round(prevCenterX - cropperBoxSize / 2);
+  cropperBoxY = Math.round(prevCenterY - cropperBoxSize / 2);
+  updateCropperBoxDOM();
 }
 
 function initCropperDragEvents() {
-  const canvas = document.getElementById("cropper-canvas");
-  if (!canvas) return;
-  canvas.addEventListener("pointerdown", e => {
-    if (!cropperImgObj) return;
-    cropperDragging = true;
-    cropperStartX = e.clientX - cropperOffX;
-    cropperStartY = e.clientY - cropperOffY;
-    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  const box = document.getElementById("cropper-crop-box");
+  const handle = document.getElementById("cropper-resize-handle");
+  if (!box) return;
+
+  if (handle) {
+    handle.addEventListener("pointerdown", e => {
+      if (!cropperImgObj) return;
+      e.stopPropagation();
+      e.preventDefault();
+      cropperInteraction = {
+        mode: "resize",
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        origX: cropperBoxX,
+        origY: cropperBoxY,
+        origSize: cropperBoxSize
+      };
+      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+  }
+
+  box.addEventListener("pointerdown", e => {
+    if (!cropperImgObj || e.target === handle) return;
+    e.preventDefault();
+    cropperInteraction = {
+      mode: "move",
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      origX: cropperBoxX,
+      origY: cropperBoxY,
+      origSize: cropperBoxSize
+    };
+    try { box.setPointerCapture(e.pointerId); } catch (_) {}
   });
-  canvas.addEventListener("pointermove", e => {
-    if (!cropperDragging || !cropperImgObj) return;
-    cropperOffX = e.clientX - cropperStartX;
-    cropperOffY = e.clientY - cropperStartY;
-    drawCropperCanvas();
+
+  window.addEventListener("pointermove", e => {
+    if (!cropperInteraction || !cropperImgObj) return;
+    const dx = e.clientX - cropperInteraction.startClientX;
+    const dy = e.clientY - cropperInteraction.startClientY;
+
+    if (cropperInteraction.mode === "move") {
+      cropperBoxX = cropperInteraction.origX + dx;
+      cropperBoxY = cropperInteraction.origY + dy;
+    } else if (cropperInteraction.mode === "resize") {
+      const delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+      const maxAllowed = Math.min(cropperDispW - cropperInteraction.origX, cropperDispH - cropperInteraction.origY);
+      cropperBoxSize = Math.max(36, Math.min(maxAllowed, cropperInteraction.origSize + delta));
+    }
+    updateCropperBoxDOM();
   });
-  canvas.addEventListener("pointerup", () => { cropperDragging = false; });
+
+  const endInteraction = () => { cropperInteraction = null; };
+  window.addEventListener("pointerup", endInteraction);
+  window.addEventListener("pointercancel", endInteraction);
+}
+
+// Algoritmo multi-paso de reducción de dimensiones y compresión adaptativa (WebP / JPEG / PNG cuantizado)
+function detectCanvasAlpha(canvas) {
+  try {
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] < 250) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function quantizeCanvasColors(canvas, levels = 24) {
+  const out = document.createElement("canvas");
+  out.width = canvas.width;
+  out.height = canvas.height;
+  const octx = out.getContext("2d");
+  octx.drawImage(canvas, 0, 0);
+  try {
+    const imgData = octx.getImageData(0, 0, out.width, out.height);
+    const d = imgData.data;
+    const step = 255 / Math.max(2, levels - 1);
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = Math.round(Math.round(d[i] / step) * step);
+      d[i + 1] = Math.round(Math.round(d[i + 1] / step) * step);
+      d[i + 2] = Math.round(Math.round(d[i + 2] / step) * step);
+      d[i + 3] = d[i + 3] < 20 ? 0 : Math.round(Math.round(d[i + 3] / step) * step);
+    }
+    octx.putImageData(imgData, 0, 0);
+  } catch (_) {}
+  return out;
+}
+
+function stepDownCropToCanvas(imgObj, srcX, srcY, srcSize, targetSize) {
+  // Paso 1: extraer área recortada a un tamaño manejable (hasta 2x del objetivo para suavizado bicúbico sin aliasing)
+  const initialSize = Math.min(Math.max(targetSize, Math.round(srcSize)), targetSize * 2);
+  let curCanvas = document.createElement("canvas");
+  curCanvas.width = initialSize;
+  curCanvas.height = initialSize;
+  let curCtx = curCanvas.getContext("2d");
+  curCtx.imageSmoothingEnabled = true;
+  curCtx.imageSmoothingQuality = "high";
+  curCtx.drawImage(imgObj, srcX, srcY, srcSize, srcSize, 0, 0, initialSize, initialSize);
+
+  // Paso 2: reducción progresiva por mitades hasta alcanzar la resolución final exacta
+  while (curCanvas.width > targetSize) {
+    const nextSize = Math.max(targetSize, Math.floor(curCanvas.width / 2));
+    const nextCanvas = document.createElement("canvas");
+    nextCanvas.width = nextSize;
+    nextCanvas.height = nextSize;
+    const nctx = nextCanvas.getContext("2d");
+    nctx.imageSmoothingEnabled = true;
+    nctx.imageSmoothingQuality = "high";
+    nctx.drawImage(curCanvas, 0, 0, curCanvas.width, curCanvas.height, 0, 0, nextSize, nextSize);
+    curCanvas = nextCanvas;
+  }
+  return curCanvas;
+}
+
+function encodeSmallestDataUrl(canvas, hasAlpha, maxBytes) {
+  const candidates = [];
+  const tryEncode = (cvs, mime, q) => {
+    try {
+      const url = q !== undefined ? cvs.toDataURL(mime, q) : cvs.toDataURL(mime);
+      if (url && url.startsWith(`data:${mime}`)) {
+        candidates.push(url);
+        return url;
+      }
+    } catch (_) {}
+    return null;
+  };
+
+  // Búsqueda binaria/escalonada en WebP (soporta transparencia con ~70% menos peso que PNG)
+  const qualities = [0.82, 0.72, 0.62, 0.52];
+  for (const q of qualities) {
+    const webp = tryEncode(canvas, "image/webp", q);
+    if (webp && webp.length <= maxBytes) return webp;
+  }
+
+  if (!hasAlpha) {
+    for (const q of [0.8, 0.68, 0.56]) {
+      const jpg = tryEncode(canvas, "image/jpeg", q);
+      if (jpg && jpg.length <= maxBytes) return jpg;
+    }
+  } else {
+    // Cuantización de paleta para reducir peso PNG si WebP no alcanzó presupuesto
+    tryEncode(quantizeCanvasColors(canvas, 20), "image/png");
+    tryEncode(canvas, "image/png");
+  }
+
+  if (candidates.length === 0) return canvas.toDataURL("image/png");
+  return candidates.reduce((best, cur) => (cur.length < best.length ? cur : best), candidates[0]);
+}
+
+function compressCroppedImage(imgObj, srcX, srcY, srcSize, role) {
+  const profile = role === "favicon"
+    ? { target: 64, fallback: 48, budgetChars: 8000 }
+    : role === "logo"
+    ? { target: 192, fallback: 128, budgetChars: 30000 }
+    : { target: 128, fallback: 96, budgetChars: 18000 };
+
+  let canvas = stepDownCropToCanvas(imgObj, srcX, srcY, srcSize, profile.target);
+  const hasAlpha = detectCanvasAlpha(canvas);
+  let bestUrl = encodeSmallestDataUrl(canvas, hasAlpha, profile.budgetChars);
+
+  // Si aún excede el presupuesto para la base de datos, reducir un escalón adicional de resolución
+  if (bestUrl.length > profile.budgetChars && profile.fallback < profile.target) {
+    canvas = stepDownCropToCanvas(imgObj, srcX, srcY, srcSize, profile.fallback);
+    const smallerUrl = encodeSmallestDataUrl(canvas, hasAlpha, profile.budgetChars);
+    if (smallerUrl.length < bestUrl.length) bestUrl = smallerUrl;
+  }
+
+  return bestUrl;
 }
 
 function confirmImageCropper() {
@@ -5823,12 +6130,20 @@ function confirmImageCropper() {
     showToast("Elige un icono rápido arriba o selecciona una imagen", "warning");
     return;
   }
-  drawCropperCanvas();
-  const canvas = document.getElementById("cropper-canvas");
-  closeImageCropper(canvas.toDataURL("image/png"));
+  const natW = cropperImgObj.naturalWidth || cropperImgObj.width;
+  const natH = cropperImgObj.naturalHeight || cropperImgObj.height;
+  const srcX = Math.max(0, (cropperBoxX / cropperDispW) * natW);
+  const srcY = Math.max(0, (cropperBoxY / cropperDispH) * natH);
+  const srcSize = Math.max(1, (cropperBoxSize / cropperDispW) * natW);
+
+  const compressedDataUrl = compressCroppedImage(cropperImgObj, srcX, srcY, srcSize, cropperRole);
+  const approxKb = (Math.round((compressedDataUrl.length * 0.75) / 102.4) / 10).toFixed(1);
+  showToast(`Imagen optimizada (${approxKb} KB) lista para guardar`, "info");
+  closeImageCropper(compressedDataUrl);
 }
 
 function closeImageCropper(resultVal) {
+  cropperInteraction = null;
   const modal = document.getElementById("modal-image-cropper");
   modal.classList.add("hidden");
   modal.classList.remove("flex");
@@ -5915,7 +6230,7 @@ CREATE TABLE IF NOT EXISTS public.billetera_personal (
   username TEXT NOT NULL,
   tipo TEXT NOT NULL DEFAULT 'GASTO' CHECK (tipo IN ('GASTO', 'INGRESO')),
   monto NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (monto >= 0),
-  categoria_id TEXT DEFAULT 'cat_otros' REFERENCES public.billetera_categorias(id) ON DELETE SET NULL,
+  categoria_id TEXT DEFAULT 'cat_otros',
   categoria_nombre TEXT NOT NULL DEFAULT 'OTROS GASTOS',
   categoria_color TEXT NOT NULL DEFAULT '#f59e0b',
   categoria_icono TEXT NOT NULL DEFAULT 'utensils',
